@@ -1,0 +1,27 @@
+# Git ignore rules for PMS Inventory System
+
+# DB credentials - NEVER commit
+config/db.php
+
+# Shell test artifacts
+scripts/jar.txt
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor directories
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+
+# Node / Playwright artifacts
+node_modules/
+package-lock.json
+playwright-report/
+test-results/

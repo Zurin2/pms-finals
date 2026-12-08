@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="100%" height="100%">
+  <defs>
+    <linearGradient id="pBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090d16"/>
+      <stop offset="50%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <linearGradient id="pCardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#06b6d4"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+    <linearGradient id="chartGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#06b6d4" stop-opacity="0.0"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="16" stdDeviation="20" flood-color="#000000" flood-opacity="0.6"/>
+    </filter>
+  </defs>
+
+  <!-- Background Canvas -->
+  <rect width="800" height="450" fill="url(#pBg)"/>
+
+  <!-- Subtle Grid lines -->
+  <g stroke="#334155" stroke-width="0.5" opacity="0.3">
+    <line x1="0" y1="90" x2="800" y2="90"/>
+    <line x1="0" y1="180" x2="800" y2="180"/>
+    <line x1="0" y1="270" x2="800" y2="270"/>
+    <line x1="0" y1="360" x2="800" y2="360"/>
+    <line x1="160" y1="0" x2="160" y2="450"/>
+    <line x1="320" y1="0" x2="320" y2="450"/>
+    <line x1="480" y1="0" x2="480" y2="450"/>
+    <line x1="640" y1="0" x2="640" y2="450"/>
+  </g>
+
+  <!-- Ambient glowing spheres -->
+  <circle cx="680" cy="80" r="140" fill="#6366f1" opacity="0.15" filter="blur(60px)"/>
+  <circle cx="120" cy="380" r="140" fill="#06b6d4" opacity="0.15" filter="blur(60px)"/>
+
+  <!-- Mockup Window Card -->
+  <g transform="translate(60, 45)" filter="url(#shadow)">
+    <!-- Browser window frame -->
+    <rect width="680" height="360" rx="14" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+
+    <!-- Window Top Header -->
+    <path d="M0 14 C0 6.27 6.27 0 14 0 L666 0 C673.73 0 680 6.27 680 14 L680 44 L0 44 Z" fill="#1e293b"/>
+    <circle cx="24" cy="22" r="5.5" fill="#ef4444"/>
+    <circle cx="42" cy="22" r="5.5" fill="#f59e0b"/>
+    <circle cx="60" cy="22" r="5.5" fill="#10b981"/>
+    
+    <!-- URL search pill -->
+    <rect x="180" y="11" width="320" height="22" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+    <text x="340" y="26" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11" fill="#94a3b8" text-anchor="middle">portfolio.local/admin/dashboard</text>
+
+    <!-- Sidebar in app -->
+    <rect x="0" y="44" width="160" height="316" fill="#111827"/>
+    <rect x="18" y="65" width="124" height="24" rx="6" fill="#1e293b"/>
+    <rect x="18" y="100" width="124" height="20" rx="4" fill="url(#accentGrad)" opacity="0.9"/>
+    <text x="30" y="114" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="bold" fill="#ffffff">Dashboard</text>
+    <rect x="18" y="130" width="100" height="14" rx="3" fill="#334155"/>
+    <rect x="18" y="154" width="115" height="14" rx="3" fill="#334155"/>
+    <rect x="18" y="178" width="90" height="14" rx="3" fill="#334155"/>
+
+    <!-- App Body Content -->
+    <!-- Metric Cards -->
+    <g transform="translate(180, 65)">
+      <!-- Card 1 -->
+      <rect x="0" y="0" width="145" height="70" rx="8" fill="url(#pCardGrad)" stroke="#334155" stroke-width="1"/>
+      <text x="14" y="24" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11" fill="#94a3b8">Total Sections</text>
+      <text x="14" y="54" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="22" font-weight="bold" fill="#38bdf8">04</text>
+
+      <!-- Card 2 -->
+      <rect x="165" y="0" width="145" height="70" rx="8" fill="url(#pCardGrad)" stroke="#334155" stroke-width="1"/>
+      <text x="179" y="24" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11" fill="#94a3b8">Published Items</text>
+      <text x="179" y="54" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="22" font-weight="bold" fill="#10b981">12</text>
+
+      <!-- Card 3 -->
+      <rect x="330" y="0" width="145" height="70" rx="8" fill="url(#pCardGrad)" stroke="#334155" stroke-width="1"/>
+      <text x="344" y="24" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11" fill="#94a3b8">Live Status</text>
+      <text x="344" y="54" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="16" font-weight="bold" fill="#a855f7">100% Online</text>
+    </g>
+
+    <!-- Main Chart / Table View Area -->
+    <g transform="translate(180, 150)">
+      <rect x="0" y="0" width="475" height="190" rx="8" fill="#111827" stroke="#334155" stroke-width="1"/>
+      
+      <!-- Chart line -->
+      <path d="M 20 140 Q 90 90, 150 110 T 270 60 T 380 90 T 455 30 L 455 170 L 20 170 Z" fill="url(#chartGrad)"/>
+      <path d="M 20 140 Q 90 90, 150 110 T 270 60 T 380 90 T 455 30" fill="none" stroke="#06b6d4" stroke-width="3" stroke-linecap="round"/>
+
+      <circle cx="270" cy="60" r="5" fill="#38bdf8" stroke="#0f172a" stroke-width="2"/>
+      <circle cx="455" cy="30" r="5" fill="#6366f1" stroke="#0f172a" stroke-width="2"/>
+
+      <text x="20" y="32" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="bold" fill="#f8fafc">CMS Portfolio Engine</text>
+      <text x="20" y="48" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11" fill="#64748b">Dynamic Content &amp; Media Management</text>
+    </g>
+  </g>
+</svg>

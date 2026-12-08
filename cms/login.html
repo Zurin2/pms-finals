@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thesis of Jm — Portfolio CMS Login</title>
+  <link rel="stylesheet" href="../css/app.css?v=5">
+</head>
+<body class="cms-body">
+  <main class="cms-login-wrap">
+    <section class="card cms-login">
+      <div class="card-body">
+        <p class="cms-kicker">PMS Finals</p>
+        <h1 class="cms-login-title">Portfolio CMS</h1>
+        <p class="hint" style="margin:0 0 16px">Sign in to manage the public portfolio's details.</p>
+        <form id="cms-login-form" autocomplete="on">
+          <div class="col">
+            <label for="c-username">Username or email</label>
+            <input id="c-username" name="username" type="text" required autofocus>
+          </div>
+          <div class="col" style="margin-top:10px">
+            <label for="c-password">Password</label>
+            <input id="c-password" name="password" type="password" required>
+          </div>
+          <p id="c-error" class="form-error" role="alert" hidden></p>
+          <button class="btn primary" type="submit" style="margin-top:16px;width:100%">Sign in</button>
+        </form>
+        <p class="hint" style="margin-top:14px">
+          <a href="../login.html">← Back to PMS Trading</a>
+        </p>
+      </div>
+    </section>
+  </main>
+  <script>
+    document.getElementById('cms-login-form').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const err = document.getElementById('c-error');
+      err.hidden = true;
+      const res = await fetch('../api/cms_auth.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: document.getElementById('c-username').value.trim(),
+          password: document.getElementById('c-password').value
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        location.href = 'dashboard.html';
+      } else {
+        err.textContent = data.error || 'Sign in failed.';
+        err.hidden = false;
+      }
+    });
+  </script>
+</body>
+</html>
