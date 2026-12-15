@@ -29,18 +29,18 @@ Files you will use (they are in the project folder):
    1. Open `http://localhost/phpmyadmin` in your browser.
    2. Click the database **`pms_inventory`** in the left list.
    3. Click the **Import** tab at the top.
-   4. Click **Choose File** and pick `C:\xampp\htdocs\PMS\sql\09_item_code_automation.sql`.
+   4. Click **Choose File** and pick `C:\xampp\htdocs\pms-finals\sql\09_item_code_automation.sql`.
    5. Scroll down and click **Import** (or **Go**). You should see a green
       "Import has been successfully finished" message.
 
    **Way B — command line**
    Open PowerShell and paste:
    ```powershell
-   & "C:\xampp\mysql\bin\mysql.exe" -u root -e "source C:/xampp/htdocs/PMS/sql/09_item_code_automation.sql"
+   & "C:\xampp\mysql\bin\mysql.exe" -u root -e "source C:/xampp/htdocs/pms-finals/sql/09_item_code_automation.sql"
    ```
    No output means it worked.
 
-4. Quick check: open `http://localhost/PMS/login.html`. If the login page appears,
+4. Quick check: open `http://localhost/pms-finals/login.html`. If the login page appears,
    the server is ready.
 
 > The login used by the tests is the default owner account: username `owner`,
@@ -69,7 +69,7 @@ Files you will use (they are in the project folder):
 
    | Variable | Value | Meaning |
    | :--- | :--- | :--- |
-   | `base_url` | `http://localhost/PMS/api` | Where the server is |
+   | `base_url` | `http://localhost/pms-finals/api` | Where the server is |
    | `username` | `owner` | Login name |
    | `password` | `admin123` | Login password — change it here if yours is different, then **Save** |
    | everything else | (empty) | Filled in by the tests while they run (new ids, codes, stock numbers) |
@@ -173,7 +173,7 @@ or delete them from the pages if you want a clean list.
 
 **No Postman? Same tests from the command line.** With Node.js installed:
 ```powershell
-node C:\xampp\htdocs\PMS\scripts\postman_run.js
+node C:\xampp\htdocs\pms-finals\scripts\postman_run.js
 ```
 It prints every request with ✓ or ✗ and ends with a line like
 `Tests: 210 passed / 0 failed`. (If you have Newman, this also works:
