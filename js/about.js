@@ -11,7 +11,7 @@
     { name: 'Jose Miguel Esperat',   slug: 'jose-miguel-esperat',   live: true },
     { name: 'Kimberly Natividad',    slug: 'kimberly-natividad',    live: true, url: 'https://portfolio-kim-natividad.vercel.app' },
     { name: 'Ric Fermo',             slug: 'ric-fermo',             live: false },
-    { name: 'Andie Adrian Entong',   slug: 'andie-adrian-entong',   live: false },
+    { name: 'Andie Adrian Entong',   slug: 'andie-adrian-entong',   live: true, url: 'https://andie-entong-portfolio.vercel.app' },
     { name: 'Danley Chiong',         slug: 'danley-chiong',         live: false },
     { name: 'Israel Ocampo',         slug: 'israel-ocampo',         live: false },
   ];
