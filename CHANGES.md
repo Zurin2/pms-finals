@@ -1,5 +1,37 @@
 # PMS Trading Inventory System — Change Log
 
+## 2026-12-15 — Final-project edition (`pms-finals`): CMS removed, portfolios linked externally
+
+Dropped the in-app portfolio CMS and local portfolio copy. Team portfolios are now
+external links managed from a single roster in `js/about.js`.
+
+### Removed
+
+| Path | What it was |
+| :--- | :--- |
+| `cms/` (`login.html`, `dashboard.html`) | Portfolio CMS sign-in and dashboard. |
+| `api/_cms.php`, `api/cms_auth.php`, `api/cms_content.php`, `api/cms_upload.php` | CMS session, auth, content, and upload endpoints. |
+| `js/cms.js` | CMS dashboard logic. |
+| `sql/08_portfolio_cms.sql` | Portfolio CMS schema. |
+| `scripts/import_portfolio.php` | Legacy portfolio importer. |
+| `portfolios/` | Local portfolio copy + README (Esperat now links to the live site). |
+
+### Changed
+
+| File | Change |
+| :--- | :--- |
+| `js/about.js` | Removed `slug`/local-folder fallback; each live member now has a direct `url`. Jose Miguel Esperat → `https://jose-miguel-esperat.vercel.app`. |
+| `js/ui.js` | Settings panel now contains only **About the Team** (CMS Login entry removed). |
+| `css/app.css` | Removed CMS-only styles (`.cms-*`, CMS tabs/topbar/login/toasts). Shared `.form-grid`, `.panel`, `.overlay` utilities kept. |
+
+### Notes
+
+- Database tables from `sql/08_portfolio_cms.sql` (`cms_users`, `portfolio_sections`,
+  `portfolio_items`, `project_meta`, `site_profile`) may remain in `pms_inventory`;
+  nothing in the app reads or writes them now.
+- Roster links: Esperat, Natividad, and Entong are live; the other four show
+  "Portfolio coming soon" until a URL is added.
+
 ## 2026-11-19 — Final-project edition (`pms-finals`): Portfolio integration + new CMS
 
 Integrated Jose Miguel Esperat's personal portfolio into the finals build and
