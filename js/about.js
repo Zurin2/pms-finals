@@ -6,7 +6,7 @@
 
   const MEMBERS = [
     { name: 'Mathew Payopelin',      live: false },
-    { name: 'Jose Miguel Esperat',   live: true, url: 'https://jose-miguel-esperat.vercel.app' },
+    { name: 'Jose Miguel Esperat',   live: true, url: 'https://jose-miguel-esperat.freedev.app/public/' },
     { name: 'Kimberly Natividad',    live: true, url: 'https://portfolio-kim-natividad.vercel.app' },
     { name: 'Ric Fermo',             live: false },
     { name: 'Andie Adrian Entong',   live: true, url: 'https://andie-entong-portfolio.vercel.app' },

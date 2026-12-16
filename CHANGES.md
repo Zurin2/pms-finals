@@ -1,5 +1,12 @@
 # PMS Trading Inventory System — Change Log
 
+## 2026-12-16 — Portfolio link refresh
+
+| File | Change |
+| :--- | :--- |
+| `js/about.js` | Jose Miguel Esperat's portfolio link updated to `https://jose-miguel-esperat.freedev.app/public/`. |
+| `about.html` | `about.js` cache-bust `?v=3` → `?v=4`. |
+
 ## 2026-12-15 — Final-project edition (`pms-finals`): CMS removed, portfolios linked externally
 
 Dropped the in-app portfolio CMS and local portfolio copy. Team portfolios are now
