@@ -1,5 +1,12 @@
 # PMS Trading Inventory System — Change Log
 
+## 2026-12-17 — Mathew Payopelin portfolio link
+
+| File | Change |
+| :--- | :--- |
+| `js/about.js` | Mathew Payopelin's portfolio link enabled: `https://payo-dev.vercel.app/`. Also removed a stray character that broke the About the Team script. |
+| `about.html` | `about.js` cache-bust `?v=4` → `?v=5`. |
+
 ## 2026-12-16 — Portfolio link refresh
 
 | File | Change |

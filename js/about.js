@@ -5,7 +5,7 @@
   await UI.guard();
 
   const MEMBERS = [
-    { name: 'Mathew Payopelin',      live: false },
+    { name: 'Mathew Payopelin',      live: true, url: 'https://payo-dev.vercel.app/' },
     { name: 'Jose Miguel Esperat',   live: true, url: 'https://jose-miguel-esperat.freedev.app/public/' },
     { name: 'Kimberly Natividad',    live: true, url: 'https://portfolio-kim-natividad.vercel.app' },
     { name: 'Ric Fermo',             live: false },
