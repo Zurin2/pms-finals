@@ -1,0 +1,3590 @@
+{
+  "info": {
+    "_postman_id": "8f1d2c47-6b0e-4a39-8d55-3e7a9c1b5f20",
+    "name": "PMS Seven Methods Kit",
+    "description": "GET, POST, PUT, PATCH, DELETE, HEAD and OPTIONS on all 12 PMS APIs.\nRun the whole collection in order. No environment is needed.\nTest records start with \"Zz\".",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 Start here",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// A short tag keeps the names of each run different",
+                  "pm.collectionVariables.set(\"m_tag\", String(Date.now()).slice(-7));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Signed in\", () => pm.expect(pm.response.json().username).to.equal(pm.variables.get(\"username\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Make a test category",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"m_cat\", pm.response.json().category_id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/categories.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Zz Kit {{m_tag}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Make a test item",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"m_item\", pm.response.json().item_id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/items.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "items.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category_id\": {{m_cat}},\n  \"name\": \"Zz Kit Item {{m_tag}}\",\n  \"unit\": \"piece\",\n  \"unit_price\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Make a test office",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"m_office\", pm.response.json().customer_id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/customers.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "customers.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Zz Kit Office {{m_tag}}\",\n  \"address\": \"Test St\",\n  \"customer_type\": \"OFFICE\",\n  \"office_type\": \"GOVERNMENT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Receive 50 units",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Stock is 50\", () => pm.expect(pm.response.json().stock_on_hand).to.equal(50));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/stock_in.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "stock_in.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item_id\": {{m_item}},\n  \"quantity\": 50,\n  \"date_received\": \"2026-11-10\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Make delivery A (for payments)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"m_delA\", pm.response.json().delivery_id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/deliveries.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "deliveries.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": {{m_office}},\n  \"delivery_date\": \"2026-11-12\",\n  \"order_type\": \"BIDDING\",\n  \"bid_ref_no\": \"KIT-A-{{m_tag}}\",\n  \"delivery_deadline\": \"2026-11-30\",\n  \"items\": [\n    {\n      \"item_id\": {{m_item}},\n      \"quantity\": 2,\n      \"unit_price\": 10\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Make delivery B (for PATCH)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"m_delB\", pm.response.json().delivery_id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/deliveries.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "deliveries.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": {{m_office}},\n  \"delivery_date\": \"2026-11-12\",\n  \"order_type\": \"BIDDING\",\n  \"bid_ref_no\": \"KIT-B-{{m_tag}}\",\n  \"delivery_deadline\": \"2026-11-30\",\n  \"items\": [\n    {\n      \"item_id\": {{m_item}},\n      \"quantity\": 3,\n      \"unit_price\": 10\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 Auth",
+      "item": [
+        {
+          "name": "GET who am I → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Returns the user\", () => pm.expect(pm.response.json().user_id).to.be.a(\"number\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth.php?action=me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth.php"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "me"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST login → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Signed in\", () => pm.expect(pm.response.json().username).to.equal(pm.variables.get(\"username\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT → 405 (blocked on purpose)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 405\", () => pm.response.to.have.status(405));",
+                  "pm.test(\"Says the method is not allowed\", () => pm.expect(pm.response.json().error).to.equal(\"Method not allowed\"));",
+                  "pm.test(\"Lists the allowed methods\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, POST, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH → 405 (blocked on purpose)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 405\", () => pm.response.to.have.status(405));",
+                  "pm.test(\"Says the method is not allowed\", () => pm.expect(pm.response.json().error).to.equal(\"Method not allowed\"));",
+                  "pm.test(\"Lists the allowed methods\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, POST, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE → 405 (blocked on purpose)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 405\", () => pm.response.to.have.status(405));",
+                  "pm.test(\"Says the method is not allowed\", () => pm.expect(pm.response.json().error).to.equal(\"Method not allowed\"));",
+                  "pm.test(\"Lists the allowed methods\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, POST, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "HEAD → 200, no body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"No body, only headers\", () => pm.expect(pm.response.text()).to.equal(\"\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "HEAD",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth.php?action=me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth.php"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "me"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "OPTIONS → 204, lists the methods",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Allow header is right\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, POST, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "OPTIONS",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth.php"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Categories",
+      "item": [
+        {
+          "name": "GET list → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Returns a list\", () => pm.expect(pm.response.json().data).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/categories.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST create → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"m_row\", pm.response.json().category_id);",
+                  "pm.collectionVariables.set(\"m_prefix\", pm.response.json().code_prefix);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/categories.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Zz Temp {{m_tag}}\",\n  \"description\": \"First text\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT replace → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Saved\", () => pm.expect(pm.response.json().ok).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/categories.php?id={{m_row}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{m_row}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Zz Temp {{m_tag}} B\",\n  \"description\": \"Second text\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH description only → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Description changed\", () => pm.expect(pm.response.json().description).to.equal(\"Third text\"));",
+                  "pm.test(\"Name and prefix kept\", () => { pm.expect(pm.response.json().name).to.equal(\"Zz Temp \" + pm.variables.get(\"m_tag\") + \" B\"); pm.expect(pm.response.json().code_prefix).to.equal(pm.variables.get(\"m_prefix\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/categories.php?id={{m_row}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{m_row}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Third text\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Saved\", () => pm.expect(pm.response.json().ok).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/categories.php?id={{m_row}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{m_row}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "HEAD → 200, no body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"No body, only headers\", () => pm.expect(pm.response.text()).to.equal(\"\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "HEAD",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/categories.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "OPTIONS → 204, lists the methods",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Allow header is right\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "OPTIONS",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/categories.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories.php"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Items",
+      "item": [
+        {
+          "name": "GET list → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Returns a list\", () => pm.expect(pm.response.json().data).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/items.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "items.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST create → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"m_row\", pm.response.json().item_id);",
+                  "pm.test(\"Code made automatically\", () => pm.expect(pm.response.json().item_code).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/items.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "items.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category_id\": {{m_cat}},\n  \"name\": \"Zz Temp Item {{m_tag}}\",\n  \"unit\": \"box\",\n  \"unit_price\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT update → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Saved\", () => pm.expect(pm.response.json().ok).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/items.php?id={{m_row}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "items.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{m_row}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Zz Temp Item {{m_tag}} B\",\n  \"unit\": \"box\",\n  \"unit_price\": 21,\n  \"low_stock_level\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH price only → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Saved\", () => pm.expect(pm.response.json().ok).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/items.php?id={{m_row}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "items.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{m_row}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"unit_price\": 22.5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Saved\", () => pm.expect(pm.response.json().ok).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/items.php?id={{m_row}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "items.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{m_row}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "HEAD → 200, no body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"No body, only headers\", () => pm.expect(pm.response.text()).to.equal(\"\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "HEAD",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/items.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "items.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "OPTIONS → 204, lists the methods",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Allow header is right\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "OPTIONS",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/items.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "items.php"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Stock In",
+      "item": [
+        {
+          "name": "GET list → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Returns a list\", () => pm.expect(pm.response.json().data).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/stock_in.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "stock_in.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST receive 10 → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"m_row\", pm.response.json().stock_in_id);",
+                  "pm.collectionVariables.set(\"m_soh\", pm.response.json().stock_on_hand);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/stock_in.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "stock_in.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item_id\": {{m_item}},\n  \"quantity\": 10,\n  \"date_received\": \"2026-11-11\",\n  \"remarks\": \"Kit\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT change to 12 → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Stock went up by 2\", () => pm.expect(pm.response.json().stock_on_hand).to.equal(pm.variables.get(\"m_soh\") + 2));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/stock_in.php?id={{m_row}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "stock_in.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{m_row}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 12,\n  \"date_received\": \"2026-11-11\",\n  \"remarks\": \"Kit edited\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH quantity only → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Stock went up by 5\", () => pm.expect(pm.response.json().stock_on_hand).to.equal(pm.variables.get(\"m_soh\") + 5));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/stock_in.php?id={{m_row}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "stock_in.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{m_row}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 15\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Saved\", () => pm.expect(pm.response.json().ok).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/stock_in.php?id={{m_row}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "stock_in.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{m_row}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "HEAD → 200, no body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"No body, only headers\", () => pm.expect(pm.response.text()).to.equal(\"\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "HEAD",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/stock_in.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "stock_in.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "OPTIONS → 204, lists the methods",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Allow header is right\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "OPTIONS",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/stock_in.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "stock_in.php"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Stock Card",
+      "item": [
+        {
+          "name": "GET ledger → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Has entries\", () => pm.expect(pm.response.json().entries).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/stock_card.php?item_id={{m_item}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "stock_card.php"
+              ],
+              "query": [
+                {
+                  "key": "item_id",
+                  "value": "{{m_item}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST → 405 (blocked on purpose)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 405\", () => pm.response.to.have.status(405));",
+                  "pm.test(\"Says the method is not allowed\", () => pm.expect(pm.response.json().error).to.equal(\"Method not allowed\"));",
+                  "pm.test(\"Lists the allowed methods\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/stock_card.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "stock_card.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT → 405 (blocked on purpose)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 405\", () => pm.response.to.have.status(405));",
+                  "pm.test(\"Says the method is not allowed\", () => pm.expect(pm.response.json().error).to.equal(\"Method not allowed\"));",
+                  "pm.test(\"Lists the allowed methods\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/stock_card.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "stock_card.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH → 405 (blocked on purpose)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 405\", () => pm.response.to.have.status(405));",
+                  "pm.test(\"Says the method is not allowed\", () => pm.expect(pm.response.json().error).to.equal(\"Method not allowed\"));",
+                  "pm.test(\"Lists the allowed methods\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/stock_card.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "stock_card.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE → 405 (blocked on purpose)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 405\", () => pm.response.to.have.status(405));",
+                  "pm.test(\"Says the method is not allowed\", () => pm.expect(pm.response.json().error).to.equal(\"Method not allowed\"));",
+                  "pm.test(\"Lists the allowed methods\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/stock_card.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "stock_card.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "HEAD → 200, no body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"No body, only headers\", () => pm.expect(pm.response.text()).to.equal(\"\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "HEAD",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/stock_card.php?item_id={{m_item}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "stock_card.php"
+              ],
+              "query": [
+                {
+                  "key": "item_id",
+                  "value": "{{m_item}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "OPTIONS → 204, lists the methods",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Allow header is right\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "OPTIONS",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/stock_card.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "stock_card.php"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Customers",
+      "item": [
+        {
+          "name": "GET list → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Returns a list\", () => pm.expect(pm.response.json().data).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/customers.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "customers.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST create → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"m_row\", pm.response.json().customer_id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/customers.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "customers.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Zz Temp School {{m_tag}}\",\n  \"address\": \"1 Test St\",\n  \"customer_type\": \"SCHOOL\",\n  \"school_level\": \"COLLEGE\",\n  \"head_name\": \"Ms. Head\",\n  \"contacts\": [\n    {\n      \"contact_type\": \"MOBILE\",\n      \"contact_value\": \"0917{{m_tag}}\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT whole record → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Saved\", () => pm.expect(pm.response.json().ok).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/customers.php?id={{m_row}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "customers.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{m_row}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Zz Temp School {{m_tag}}\",\n  \"address\": \"2 Test St\",\n  \"customer_type\": \"SCHOOL\",\n  \"school_level\": \"COLLEGE\",\n  \"head_name\": \"Ms. Head\",\n  \"contacts\": [\n    {\n      \"contact_type\": \"MOBILE\",\n      \"contact_value\": \"0917{{m_tag}}\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH address only → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Saved\", () => pm.expect(pm.response.json().ok).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/customers.php?id={{m_row}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "customers.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{m_row}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"address\": \"3 Test St\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Saved\", () => pm.expect(pm.response.json().ok).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/customers.php?id={{m_row}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "customers.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{m_row}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "HEAD → 200, no body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"No body, only headers\", () => pm.expect(pm.response.text()).to.equal(\"\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "HEAD",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/customers.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "customers.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "OPTIONS → 204, lists the methods",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Allow header is right\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "OPTIONS",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/customers.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "customers.php"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Deliveries",
+      "item": [
+        {
+          "name": "GET list → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Returns a list\", () => pm.expect(pm.response.json().data).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/deliveries.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "deliveries.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST create → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"m_row\", pm.response.json().delivery_id);",
+                  "pm.test(\"Shows the reduced stock\", () => pm.expect(pm.response.json().stock_updates[0].delivered_qty).to.equal(1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/deliveries.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "deliveries.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": {{m_office}},\n  \"delivery_date\": \"2026-11-12\",\n  \"order_type\": \"BIDDING\",\n  \"bid_ref_no\": \"KIT-C-{{m_tag}}\",\n  \"delivery_deadline\": \"2026-11-30\",\n  \"items\": [\n    {\n      \"item_id\": {{m_item}},\n      \"quantity\": 1,\n      \"unit_price\": 10\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT cancel → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Cancelled\", () => pm.expect(pm.response.json().status).to.equal(\"CANCELLED\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/deliveries.php?id={{m_row}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "deliveries.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{m_row}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CANCELLED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH cancel delivery B → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Cancelled\", () => pm.expect(pm.response.json().status).to.equal(\"CANCELLED\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/deliveries.php?id={{m_delB}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "deliveries.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{m_delB}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CANCELLED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE cancelled → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Saved\", () => pm.expect(pm.response.json().ok).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/deliveries.php?id={{m_row}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "deliveries.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{m_row}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "HEAD → 200, no body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"No body, only headers\", () => pm.expect(pm.response.text()).to.equal(\"\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "HEAD",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/deliveries.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "deliveries.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "OPTIONS → 204, lists the methods",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Allow header is right\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "OPTIONS",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/deliveries.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "deliveries.php"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Payments",
+      "item": [
+        {
+          "name": "GET list → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Returns a list\", () => pm.expect(pm.response.json().data).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/payments.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "payments.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST pay 5.00 → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"15.00 left to pay\", () => pm.expect(pm.response.json().remaining_balance).to.equal(15));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/payments.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "payments.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"delivery_id\": {{m_delA}},\n  \"amount\": 5,\n  \"payment_date\": \"2026-11-15\",\n  \"method\": \"CASH\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT → 405 (blocked on purpose)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 405\", () => pm.response.to.have.status(405));",
+                  "pm.test(\"Says the method is not allowed\", () => pm.expect(pm.response.json().error).to.equal(\"Method not allowed\"));",
+                  "pm.test(\"Lists the allowed methods\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, POST, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/payments.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "payments.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH → 405 (blocked on purpose)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 405\", () => pm.response.to.have.status(405));",
+                  "pm.test(\"Says the method is not allowed\", () => pm.expect(pm.response.json().error).to.equal(\"Method not allowed\"));",
+                  "pm.test(\"Lists the allowed methods\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, POST, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/payments.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "payments.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE → 405 (blocked on purpose)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 405\", () => pm.response.to.have.status(405));",
+                  "pm.test(\"Says the method is not allowed\", () => pm.expect(pm.response.json().error).to.equal(\"Method not allowed\"));",
+                  "pm.test(\"Lists the allowed methods\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, POST, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/payments.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "payments.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "HEAD → 200, no body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"No body, only headers\", () => pm.expect(pm.response.text()).to.equal(\"\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "HEAD",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/payments.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "payments.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "OPTIONS → 204, lists the methods",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Allow header is right\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, POST, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "OPTIONS",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/payments.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "payments.php"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Physical Count",
+      "item": [
+        {
+          "name": "GET list → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Returns a list\", () => pm.expect(pm.response.json().data).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/adjustments.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "adjustments.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST count → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"One unit short\", () => pm.expect(pm.response.json().variance).to.equal(-1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/adjustments.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "adjustments.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item_id\": {{m_item}},\n  \"counted_quantity\": 47,\n  \"adjust_date\": \"2026-11-16\",\n  \"reason\": \"Kit count\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT → 405 (blocked on purpose)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 405\", () => pm.response.to.have.status(405));",
+                  "pm.test(\"Says the method is not allowed\", () => pm.expect(pm.response.json().error).to.equal(\"Method not allowed\"));",
+                  "pm.test(\"Lists the allowed methods\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, POST, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/adjustments.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "adjustments.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH → 405 (blocked on purpose)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 405\", () => pm.response.to.have.status(405));",
+                  "pm.test(\"Says the method is not allowed\", () => pm.expect(pm.response.json().error).to.equal(\"Method not allowed\"));",
+                  "pm.test(\"Lists the allowed methods\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, POST, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/adjustments.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "adjustments.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE → 405 (blocked on purpose)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 405\", () => pm.response.to.have.status(405));",
+                  "pm.test(\"Says the method is not allowed\", () => pm.expect(pm.response.json().error).to.equal(\"Method not allowed\"));",
+                  "pm.test(\"Lists the allowed methods\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, POST, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/adjustments.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "adjustments.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "HEAD → 200, no body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"No body, only headers\", () => pm.expect(pm.response.text()).to.equal(\"\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "HEAD",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/adjustments.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "adjustments.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "OPTIONS → 204, lists the methods",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Allow header is right\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, POST, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "OPTIONS",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/adjustments.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "adjustments.php"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Dashboard",
+      "item": [
+        {
+          "name": "GET numbers → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Has active items\", () => pm.expect(pm.response.json().active_items).to.be.a(\"number\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dashboard.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dashboard.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST → 405 (blocked on purpose)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 405\", () => pm.response.to.have.status(405));",
+                  "pm.test(\"Says the method is not allowed\", () => pm.expect(pm.response.json().error).to.equal(\"Method not allowed\"));",
+                  "pm.test(\"Lists the allowed methods\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dashboard.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dashboard.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT → 405 (blocked on purpose)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 405\", () => pm.response.to.have.status(405));",
+                  "pm.test(\"Says the method is not allowed\", () => pm.expect(pm.response.json().error).to.equal(\"Method not allowed\"));",
+                  "pm.test(\"Lists the allowed methods\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dashboard.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dashboard.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH → 405 (blocked on purpose)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 405\", () => pm.response.to.have.status(405));",
+                  "pm.test(\"Says the method is not allowed\", () => pm.expect(pm.response.json().error).to.equal(\"Method not allowed\"));",
+                  "pm.test(\"Lists the allowed methods\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dashboard.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dashboard.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE → 405 (blocked on purpose)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 405\", () => pm.response.to.have.status(405));",
+                  "pm.test(\"Says the method is not allowed\", () => pm.expect(pm.response.json().error).to.equal(\"Method not allowed\"));",
+                  "pm.test(\"Lists the allowed methods\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dashboard.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dashboard.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "HEAD → 200, no body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"No body, only headers\", () => pm.expect(pm.response.text()).to.equal(\"\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "HEAD",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dashboard.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dashboard.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "OPTIONS → 204, lists the methods",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Allow header is right\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "OPTIONS",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dashboard.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dashboard.php"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Reports",
+      "item": [
+        {
+          "name": "GET summary → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Has revenue\", () => pm.expect(pm.response.json().revenue).to.be.a(\"number\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reports.php?report=summary&from=2026-01-01&to=2026-12-31",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reports.php"
+              ],
+              "query": [
+                {
+                  "key": "report",
+                  "value": "summary"
+                },
+                {
+                  "key": "from",
+                  "value": "2026-01-01"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST → 405 (blocked on purpose)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 405\", () => pm.response.to.have.status(405));",
+                  "pm.test(\"Says the method is not allowed\", () => pm.expect(pm.response.json().error).to.equal(\"Method not allowed\"));",
+                  "pm.test(\"Lists the allowed methods\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/reports.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reports.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT → 405 (blocked on purpose)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 405\", () => pm.response.to.have.status(405));",
+                  "pm.test(\"Says the method is not allowed\", () => pm.expect(pm.response.json().error).to.equal(\"Method not allowed\"));",
+                  "pm.test(\"Lists the allowed methods\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/reports.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reports.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH → 405 (blocked on purpose)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 405\", () => pm.response.to.have.status(405));",
+                  "pm.test(\"Says the method is not allowed\", () => pm.expect(pm.response.json().error).to.equal(\"Method not allowed\"));",
+                  "pm.test(\"Lists the allowed methods\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/reports.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reports.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE → 405 (blocked on purpose)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 405\", () => pm.response.to.have.status(405));",
+                  "pm.test(\"Says the method is not allowed\", () => pm.expect(pm.response.json().error).to.equal(\"Method not allowed\"));",
+                  "pm.test(\"Lists the allowed methods\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reports.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reports.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "HEAD → 200, no body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"No body, only headers\", () => pm.expect(pm.response.text()).to.equal(\"\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "HEAD",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reports.php?report=summary&from=2026-01-01&to=2026-12-31",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reports.php"
+              ],
+              "query": [
+                {
+                  "key": "report",
+                  "value": "summary"
+                },
+                {
+                  "key": "from",
+                  "value": "2026-01-01"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "OPTIONS → 204, lists the methods",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Allow header is right\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "OPTIONS",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reports.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reports.php"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Receipt",
+      "item": [
+        {
+          "name": "GET page → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Shows the bid number\", () => pm.expect(pm.response.text()).to.include(\"KIT-A-\" + pm.variables.get(\"m_tag\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/receipt.php?id={{m_delA}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "receipt.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{m_delA}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST → 405 (blocked on purpose)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 405\", () => pm.response.to.have.status(405));",
+                  "pm.test(\"Says the method is not allowed\", () => pm.expect(pm.response.json().error).to.equal(\"Method not allowed\"));",
+                  "pm.test(\"Lists the allowed methods\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/receipt.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "receipt.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT → 405 (blocked on purpose)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 405\", () => pm.response.to.have.status(405));",
+                  "pm.test(\"Says the method is not allowed\", () => pm.expect(pm.response.json().error).to.equal(\"Method not allowed\"));",
+                  "pm.test(\"Lists the allowed methods\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/receipt.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "receipt.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH → 405 (blocked on purpose)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 405\", () => pm.response.to.have.status(405));",
+                  "pm.test(\"Says the method is not allowed\", () => pm.expect(pm.response.json().error).to.equal(\"Method not allowed\"));",
+                  "pm.test(\"Lists the allowed methods\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/receipt.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "receipt.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE → 405 (blocked on purpose)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 405\", () => pm.response.to.have.status(405));",
+                  "pm.test(\"Says the method is not allowed\", () => pm.expect(pm.response.json().error).to.equal(\"Method not allowed\"));",
+                  "pm.test(\"Lists the allowed methods\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/receipt.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "receipt.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "HEAD → 200, no body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"No body, only headers\", () => pm.expect(pm.response.text()).to.equal(\"\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "HEAD",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/receipt.php?id={{m_delA}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "receipt.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{m_delA}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "OPTIONS → 204, lists the methods",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Allow header is right\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, HEAD, OPTIONS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "OPTIONS",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/receipt.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "receipt.php"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Clean up",
+      "item": [
+        {
+          "name": "Delete delivery B",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Saved\", () => pm.expect(pm.response.json().ok).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/deliveries.php?id={{m_delB}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "deliveries.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{m_delB}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Archive the test item",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Archived\", () => pm.expect(pm.response.json().archived).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/items.php?id={{m_item}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "items.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{m_item}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Saved\", () => pm.expect(pm.response.json().ok).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth.php?action=logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth.php"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "logout"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost/pms-finals/api"
+    },
+    {
+      "key": "username",
+      "value": "owner"
+    },
+    {
+      "key": "password",
+      "value": "admin123"
+    },
+    {
+      "key": "m_tag",
+      "value": ""
+    },
+    {
+      "key": "m_cat",
+      "value": ""
+    },
+    {
+      "key": "m_item",
+      "value": ""
+    },
+    {
+      "key": "m_office",
+      "value": ""
+    },
+    {
+      "key": "m_delA",
+      "value": ""
+    },
+    {
+      "key": "m_delB",
+      "value": ""
+    },
+    {
+      "key": "m_row",
+      "value": ""
+    },
+    {
+      "key": "m_prefix",
+      "value": ""
+    },
+    {
+      "key": "m_soh",
+      "value": ""
+    }
+  ]
+}

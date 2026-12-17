@@ -7,7 +7,7 @@ declare(strict_types=1);
 //   GET ?item_id=&from=&to=&search=&page=&limit=   paginated receipt log
 //   POST bulk cart {date_received, remarks?, items:[{item_id, quantity, remarks?}]}
 //   POST single    {item_id, quantity, date_received, remarks?}
-//   PUT ?id=N {quantity?, date_received?, remarks?}  (never lets a balance go negative)
+//   PUT / PATCH ?id=N {quantity?, date_received?, remarks?}  (never lets a balance go negative)
 //   DELETE ?id=N   (trg_si_delete_guard -> 409 when stock would go negative)
 // =============================================================
 

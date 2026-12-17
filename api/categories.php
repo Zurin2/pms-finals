@@ -7,7 +7,7 @@ declare(strict_types=1);
 //   GET ?mode=options                 compact list for dropdowns
 //   GET ?search=&page=&limit=         paginated list
 //   POST {name, code_prefix?, description?}
-//   PUT ?id=N {name, code_prefix?, description?}
+//   PUT ?id=N {name, code_prefix?, description?}   PATCH ?id=N any of those
 //   DELETE ?id=N                      409 when the category has items
 // =============================================================
 
@@ -184,7 +184,7 @@ if ($method === 'POST') {
     ], 201);
 }
 
-/* ---------- PUT ---------- */
+/* ---------- PUT (name required) / PATCH (only the fields sent) ---------- */
 if ($method === 'PUT') {
     $id = int_param($_GET, 'id');
     if ($id <= 0) {
@@ -194,7 +194,15 @@ if ($method === 'PUT') {
     if (!$current) {
         json_err('Category not found', 404);
     }
-    $in = category_input(body(), true);
+    $b = body();
+    if (is_patch()) {
+        $b = patch_over([
+            'name'        => $current['name'],
+            'code_prefix' => $current['code_prefix'],
+            'description' => $current['description'],
+        ], $b);
+    }
+    $in = category_input($b, true);
 
     if (count_of($pdo, 'SELECT COUNT(*) FROM category WHERE name = ? AND category_id <> ?', [$in['name'], $id]) > 0) {
         json_err('Category name already exists', 409);

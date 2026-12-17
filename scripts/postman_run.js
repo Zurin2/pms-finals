@@ -17,6 +17,7 @@ const collection = JSON.parse(fs.readFileSync(colFile, 'utf8'));
 const envJson = JSON.parse(fs.readFileSync(envFile, 'utf8'));
 
 const env = new Map();
+(collection.variable || []).forEach(v => env.set(v.key, v.value));
 (envJson.values || []).forEach(v => { if (v.enabled !== false) env.set(v.key, v.value); });
 const fill = (s) => String(s).replace(/\{\{(\w+)\}\}/g, (m, k) => (env.has(k) ? String(env.get(k)) : m));
 

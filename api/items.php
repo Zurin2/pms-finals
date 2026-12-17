@@ -10,7 +10,7 @@ declare(strict_types=1);
 //   GET ?id=N                             one item + price/status history
 //   GET ?search=&category=&status=&low_stock=&page=&limit=   paginated list
 //   POST {category_id, item_code?, name, unit, unit_price, low_stock_level?}
-//   PUT ?id=N  partial update (category_id, name, unit, unit_price, low_stock_level, status)
+//   PUT / PATCH ?id=N  partial update (category_id, name, unit, unit_price, low_stock_level, status)
 //   DELETE ?id=N  archives when the item has history, otherwise deletes
 // =============================================================
 

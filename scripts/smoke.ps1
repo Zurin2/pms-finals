@@ -130,6 +130,39 @@ try {
     Check 'customers search by contact' ($r.json.data[0].customer_id -eq $SCH)
     Check 'customer outstanding 0' ((Call 'GET' "customers.php?id=$SCH").json.outstanding -eq 0)
 
+    # ---- PATCH changes only what was sent ----
+    Is 'patch customer 200' (Call 'PATCH' "customers.php?id=$SCH" '{"address":"Patched St"}') 200
+    $r = Call 'GET' "customers.php?id=$SCH"
+    Check 'patch customer keeps the rest' ($r.json.address -eq 'Patched St' -and $r.json.name -eq "Zz Smoke School $TS" -and $r.json.school_level -eq 'ELEMENTARY' -and @($r.json.contacts).Count -eq 1)
+    Is 'patch customer bad type 400' (Call 'PATCH' "customers.php?id=$SCH" '{"customer_type":"OFFICE"}') 400
+    Is 'patch customer empty 400'    (Call 'PATCH' "customers.php?id=$SCH" '{}') 400
+    Is 'patch customer missing 404'  (Call 'PATCH' 'customers.php?id=99999999' '{"address":"x"}') 404
+    Is 'patch category 200' (Call 'PATCH' "categories.php?id=$CAT" '{"description":"patched"}') 200
+    $r = Call 'GET' "categories.php?id=$CAT"
+    Check 'patch category keeps the rest' ($r.json.description -eq 'patched' -and $r.json.name -eq "Zz Smoke $TS" -and $r.json.code_prefix -eq $PFX)
+    Is 'patch category unknown field 400' (Call 'PATCH' "categories.php?id=$CAT" '{"nope":1}') 400
+    Is 'patch item 200' (Call 'PATCH' "items.php?id=$IT" '{"low_stock_level":6}') 200
+    $r = Call 'GET' "items.php?id=$IT"
+    Check 'patch item keeps the rest' ($r.json.low_stock_level -eq 6 -and $r.json.unit_price -eq 13 -and $r.json.name -eq "Zz Smoke Pen $TS")
+    Is 'patch stock in 200' (Call 'PATCH' "stock_in.php?id=$SI2" '{"remarks":"patched"}') 200
+    Is 'patch not json 415' (Call 'PATCH' "items.php?id=$IT" 'a=1' 'text/plain') 415
+
+    # ---- HEAD, OPTIONS and blocked methods on every API ----
+    $ALL = 'GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS'; $ADD = 'GET, POST, HEAD, OPTIONS'; $READ = 'GET, HEAD, OPTIONS'
+    $map = [ordered]@{ 'categories.php' = $ALL; 'items.php' = $ALL; 'stock_in.php' = $ALL; 'customers.php' = $ALL; 'deliveries.php' = $ALL
+        'auth.php?action=me' = $ADD; 'payments.php' = $ADD; 'adjustments.php' = $ADD; 'stock_card.php' = $READ; 'dashboard.php' = $READ
+        'reports.php?report=summary&from=2026-01-01&to=2026-12-31' = $READ; 'receipt.php?id=1' = $READ }
+    foreach ($u in $map.Keys) {
+        $h = (& curl.exe -s -I -b $JAR "$BASE/$u") -join "`n"
+        $g = (Call 'GET' $u).code
+        Check "head same as get $u" ($h -match "HTTP/1.1 $g") $h
+        $o = (& curl.exe -s -i -X OPTIONS "$BASE/$u") -join "`n"
+        Check "options $u" ($o -match 'HTTP/1.1 204' -and $o -match ('(?m)^Allow: ' + [regex]::Escape($map[$u]) + '\s*$')) $o
+        foreach ($m in 'POST', 'PUT', 'PATCH', 'DELETE') {
+            if (($map[$u] -split ', ') -notcontains $m) { Is "$m blocked $u" (Call $m $u '{}') 405 }
+        }
+    }
+
     # ---- deliveries: exact stock reduction ----
     Is 'insufficient stock 409' (Call 'POST' 'deliveries.php' ('{"customer_id":' + $SCH + ',"delivery_date":"2026-11-06","order_type":"DIRECT","po_number":"PO-S' + $TS + '","po_date":"2026-11-06","items":[{"item_id":' + $IT + ',"quantity":999,"unit_price":12.50}]}')) 409
     $r = Call 'POST' 'deliveries.php' ('{"customer_id":' + $SCH + ',"delivery_date":"2026-11-06","order_type":"DIRECT","po_number":"PO-S' + $TS + '","po_date":"2026-11-06","items":[{"item_id":' + $IT + ',"quantity":3,"unit_price":12.50},{"item_id":' + $IT2 + ',"quantity":2,"unit_price":20}]}')
@@ -141,6 +174,8 @@ try {
     Is 'delivery bidding office 201' $r 201
     $BID = $r.json.delivery_id
     Is 'bidding for school 409' (Call 'POST' 'deliveries.php' ('{"customer_id":' + $SCH + ',"delivery_date":"2026-11-06","order_type":"BIDDING","bid_ref_no":"BID-X' + $TS + '","delivery_deadline":"2026-11-30","items":[{"item_id":' + $IT + ',"quantity":1,"unit_price":12.50}]}')) 409
+    Is 'patch office to school 409' (Call 'PATCH' "customers.php?id=$OFF" '{"customer_type":"SCHOOL","school_level":"COLLEGE"}') 409
+    Is 'patch stock in guard 409' (Call 'PATCH' "stock_in.php?id=$SI2" '{"quantity":1}') 409
     Is 'office to school 409' (Call 'PUT' "customers.php?id=$OFF" ('{"name":"Zz Smoke Office ' + $TS + '","address":"Test St","customer_type":"SCHOOL","school_level":"COLLEGE"}')) 409
     Is 'stock in delete guard 409' (Call 'DELETE' "stock_in.php?id=$SI2") 409
     Is 'stock in shrink guard 409' (Call 'PUT' "stock_in.php?id=$SI2" '{"quantity":1}') 409
@@ -204,6 +239,7 @@ try {
     Check 'item with history archived' ($r.code -eq 200 -and $r.json.archived -eq $true)
     Is 'customer with deliveries 409' (Call 'DELETE' "customers.php?id=$SCH") 409
     Is 'logout 200'               (Call 'POST' 'auth.php?action=logout' '{}') 200
+    Is 'patch signed out 401'     (Call 'PATCH' "items.php?id=$IT" '{"unit_price":1}') 401
     Is 'me after logout 401'      (Call 'GET' 'auth.php?action=me') 401
 
     Write-Host ""

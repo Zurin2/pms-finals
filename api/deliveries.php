@@ -9,7 +9,7 @@ declare(strict_types=1);
 //   GET ?id=N                    one delivery + subtype + items + payments
 //   POST                         delivery + subtype + line items in ONE transaction
 //                                (trg_di_stock_check SIGNAL 45000 rolls back on low stock)
-//   PUT ?id=N {status: CANCELLED}   (trg_delivery_status_guard / trg_delivery_cancel_audit)
+//   PUT / PATCH ?id=N {status: CANCELLED}   (trg_delivery_status_guard / trg_delivery_cancel_audit)
 //   DELETE ?id=N                 only CANCELLED and unpaid deliveries
 // =============================================================
 

@@ -8,6 +8,7 @@ declare(strict_types=1);
 //   GET ?id=N                            one customer (account totals + contacts)
 //   GET ?type=&search=&page=&limit=      paginated list (contacts for that page only)
 //   POST / PUT ?id=N                     contacts de-duplicated before saving
+//   PATCH ?id=N                          only the fields sent; contacts, if sent, replace the list
 //   DELETE ?id=N                         409 when the customer has deliveries
 // =============================================================
 
@@ -226,7 +227,7 @@ if ($method === 'POST') {
     json_ok(['customer_id' => $cid, 'contacts_saved' => count($contacts)], 201);
 }
 
-/* ---------- PUT ---------- */
+/* ---------- PUT (whole record) / PATCH (only the fields sent) ---------- */
 if ($method === 'PUT') {
     $id = int_param($_GET, 'id');
     if ($id <= 0) {
@@ -240,6 +241,16 @@ if ($method === 'PUT') {
     }
 
     $b = body();
+    if (is_patch()) {
+        $st = $pdo->prepare(
+            'SELECT name, address, customer_type, school_level, head_name, office_type, contact_person
+               FROM v_customer_account WHERE customer_id = ?'
+        );
+        $st->execute([$id]);
+        $current = $st->fetch();
+        $current['contacts'] = contacts_for($pdo, [$id])[$id] ?? [];
+        $b = patch_over($current, $b);
+    }
     [$name, $address, $type] = customer_base($b);
     $sub = customer_subtype_fields($b);
     $contacts = customer_contacts($b);

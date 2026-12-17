@@ -68,7 +68,7 @@ flowchart LR
 | Dates look like `YYYY-MM-DD` | e.g. `2026-11-10`. |
 | Choices are stored UPPERCASE in the database | `ACTIVE`, `SCHOOL`, `OFFICE`, `DIRECT`, `BIDDING`, `DELIVERED`, `CANCELLED`, `CASH`… |
 | Lists come in pages | `{data, pagination}` with `?page=` and `?limit=`; see §5. |
-| POST and PUT must send JSON | Anything else gets `415`; broken JSON gets `400 "Invalid JSON payload"`; `OPTIONS` gets `204`. |
+| POST, PUT and PATCH must send JSON | Anything else gets `415`; broken JSON gets `400 "Invalid JSON payload"`; `OPTIONS` gets `204`. |
 | Money answers as plain numbers | e.g. `10460` or `1499.5` — the page adds the ₱ sign and commas. |
 | Invalid input never leaks database complaints | Pages check the form first (→ `400`); database rejections come back as clear `409` messages. |
 
@@ -281,6 +281,18 @@ answers with the same envelope:
 use `?mode=options`, which answers a plain array (no envelope). Whole
 numbers answer as integers and money as numbers (never strings).
 
+**Which methods each API accepts.** `HEAD` answers like `GET` but with headers
+only, and `OPTIONS` answers `204` with the list in the `Allow` header; both work
+everywhere. `PATCH` changes only the fields you send. A method that is not
+accepted answers `405`, also with the `Allow` header.
+
+| API | GET | POST | PUT | PATCH | DELETE | Why |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| categories, items, stock_in, customers, deliveries | yes | yes | yes | yes | yes | Normal records |
+| payments, adjustments | yes | yes | – | – | – | Never edited or removed, so the audit trail stays complete |
+| auth | yes | yes | – | – | – | Login and logout only |
+| stock_card, dashboard, reports, receipt | yes | – | – | – | – | Calculated views; nothing of their own to save |
+
 ### 5.1 `api/auth.php` — the door
 | Ask | Body / Query | Get back |
 | :--- | :--- | :--- |
@@ -480,4 +492,6 @@ no PHP warnings. Opens the print dialog on load.
 - `scripts/smoke.ps1` — PowerShell live check (about 100 checks).
 - `postman/PMS_API_Collection.json` + `postman/PMS_Local_Environment.json` —
   Postman collection (11 folders). Step-by-step guide: `POSTMAN_TUTORIAL.md`.
+- `postman/PMS_Seven_Methods_Collection.json` — PMS Seven Methods Kit: all 7 methods on all 12 APIs
+  (`node scripts/postman_run.js postman/PMS_Seven_Methods_Collection.json`).
 - `node scripts/postman_run.js` — runs the same collection without Postman.

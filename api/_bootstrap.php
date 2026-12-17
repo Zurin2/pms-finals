@@ -15,21 +15,59 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 
 $__method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
-/* Pre-flight / capability check: nothing to do, answer 204 with the allowed methods. */
+/* What each API file accepts. HEAD (GET without the body) and OPTIONS work everywhere.
+   Payments and physical counts are append-only, so they take no PUT, PATCH or DELETE. */
+const API_METHODS = [
+    'auth.php'        => ['GET', 'POST'],
+    'categories.php'  => ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+    'items.php'       => ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+    'stock_in.php'    => ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+    'customers.php'   => ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+    'deliveries.php'  => ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+    'payments.php'    => ['GET', 'POST'],
+    'adjustments.php' => ['GET', 'POST'],
+    'stock_card.php'  => ['GET'],
+    'dashboard.php'   => ['GET'],
+    'reports.php'     => ['GET'],
+    'receipt.php'     => ['GET'],
+];
+$__allowed = array_merge(
+    API_METHODS[basename($_SERVER['SCRIPT_NAME'] ?? '')] ?? ['GET'],
+    ['HEAD', 'OPTIONS']
+);
+
+/* Capability check: nothing to do, answer 204 with the methods this file accepts. */
 if ($__method === 'OPTIONS') {
-    header('Allow: GET, POST, PUT, DELETE, OPTIONS');
+    header('Allow: ' . implode(', ', $__allowed));
     http_response_code(204);
     exit;
 }
 
+if (!in_array($__method, $__allowed, true)) {
+    http_response_code(405);
+    header('Allow: ' . implode(', ', $__allowed));
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['error' => 'Method not allowed', 'allowed' => $__allowed]);
+    exit;
+}
+
 /* CSRF guard: an HTML form on another site can send only urlencoded/multipart
-   data, never application/json, so every state-changing POST and PUT must be JSON. */
-if (($__method === 'POST' || $__method === 'PUT')
+   data, never application/json, so every POST, PUT and PATCH must be JSON. */
+if (in_array($__method, ['POST', 'PUT', 'PATCH'], true)
     && stripos($_SERVER['CONTENT_TYPE'] ?? '', 'application/json') !== 0) {
     http_response_code(415);
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode(['error' => 'Requests must be sent as JSON']);
     exit;
+}
+
+/* HEAD runs the GET code (PHP drops the body). PATCH runs the PUT code; where PUT
+   needs the whole record, is_patch() fills the fields that were not sent. */
+define('PMS_IS_PATCH', $__method === 'PATCH');
+if ($__method === 'HEAD') {
+    $_SERVER['REQUEST_METHOD'] = 'GET';
+} elseif ($__method === 'PATCH') {
+    $_SERVER['REQUEST_METHOD'] = 'PUT';
 }
 
 if (!headers_sent()) {
@@ -81,6 +119,25 @@ function body(): array
         json_err('Invalid JSON payload', 400);
     }
     return $cache = $json;
+}
+
+/** True when the request came in as PATCH (change only the fields that were sent). */
+function is_patch(): bool
+{
+    return PMS_IS_PATCH;
+}
+
+/**
+ * PATCH body laid over the stored record: fields that were not sent keep their value.
+ * At least one of the record's own fields must be sent.
+ */
+function patch_over(array $current, array $sent): array
+{
+    $changes = array_intersect_key($sent, $current);
+    if ($changes === []) {
+        json_err('No valid fields to update', 400);
+    }
+    return $changes + $current;
 }
 
 /**
